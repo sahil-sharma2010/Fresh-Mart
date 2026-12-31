@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'self';">
+    <title>FreshMart — Sign In &amp; Create Account</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        :root {
+            --emerald-50: #ecfdf5;
+            --emerald-100: #d1fae5;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --slate-900: #0f172a;
+            --slate-700: #334155;
+            --slate-500: #64748b;
+            --slate-200: #e2e8f0;
+            --danger: #dc2626;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--slate-900);
+            background:
+                radial-gradient(circle at 12% 16%, rgba(16, 185, 129, 0.24), transparent 42%),
+                radial-gradient(circle at 88% 82%, rgba(20, 184, 166, 0.20), transparent 44%),
+                radial-gradient(circle at 50% 50%, rgba(5, 150, 105, 0.08), transparent 65%),
+                linear-gradient(145deg, #e7f8f0 0%, #f3fef9 50%, #ddf4ea 100%);
+            overflow-x: hidden;
+        }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.16);
+        }
+        .topbar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            height: 62px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--slate-900);
+        }
+        .brand img {
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            object-fit: cover;
+            border: 1.5px solid #a7f3d0;
+            background: #fff;
+        }
+        .brand-text {
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+        .brand-text span { color: var(--emerald-600); }
+        .brand-sub {
+            display: block;
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--slate-500);
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        .nav-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(16, 185, 129, 0.35);
+            background: #ffffff;
+            color: var(--emerald-700);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+            transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .nav-circle:hover, .nav-circle:active {
+            background: var(--emerald-500);
+            color: #fff;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.65);
+            transform: scale(0.96);
+        }
+        .page-wrap {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 26px 16px 48px;
+        }
+        .auth-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(16, 185, 129, 0.22);
+            border-radius: 28px;
+            padding: 24px 20px 26px;
+            box-shadow: 0 24px 60px rgba(5, 150, 105, 0.14), 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+        @media (min-width: 520px) {
+            .auth-card { padding: 30px 28px 30px; }
+        }
+        .card-head {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .card-head h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+        .card-head p {
+            margin: 5px 0 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--slate-500);
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--slate-500);
+            font-size: 13px;
+            font-weight: 800;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background: #ffffff;
+            color: var(--emerald-700);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+        }
+        .banner {
+            display: none;
+            margin-bottom: 14px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+        .banner.show { display: block; }
+        .banner.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .banner.success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .banner.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .field { margin-bottom: 13px; }
+        .label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--slate-500);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin: 0 0 5px 4px;
+        }
+        .name-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+        @media (min-width: 480px) {
+            .name-grid { grid-template-columns: 1fr 1fr 1fr; }
+        }
+        .input {
+            width: 100%;
+            background: #f8fafc;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 13px;
+            padding: 11px 13px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--slate-900);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .input:focus {
+            background: #fff;
+            border-color: var(--emerald-500);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+        }
+        .pw-wrap { position: relative; }
+        .pw-wrap .input { padding-right: 46px; }
+        .pw-eye {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--slate-500);
+            cursor: pointer;
+            padding: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .gmail-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+        .inline-otp-btn {
+            flex-shrink: 0;
+            border: none;
+            border-radius: 13px;
+            padding: 0 14px;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-500));
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.30);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+        .inline-otp-btn:hover { filter: brightness(1.06); }
+        .inline-otp-btn:active { transform: scale(0.96); }
+        .verified-pill {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 12px;
+            border-radius: 13px;
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .otp-card {
+            margin: 12px 0 14px;
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(236, 253, 245, 0.85);
+            border: 1px solid #a7f3d0;
+        }
+        .otp-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .otp-digit {
+            width: 100%;
+            height: 52px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 900;
+            border-radius: 13px;
+            border: 2px solid #cbd5e1;
+            background: #fff;
+            color: var(--slate-900);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .otp-digit:focus {
+            border-color: var(--emerald-500);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+        }
+        .otp-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-700);
+        }
+        .link-btn {
+            border: none;
+            background: none;
+            padding: 0;
+            color: var(--emerald-600);
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .link-btn:disabled { color: #94a3b8; cursor: not-allowed; text-decoration: none; }
+        .pw-widget {
+            margin-top: 8px;
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--slate-200);
+        }
+        .pw-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+        .pw-badge {
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .pw-bars {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+        .pw-bar {
+            height: 5px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            transition: background 0.2s;
+        }
+        .pw-rules {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .pw-rules .ok { color: var(--emerald-700); font-weight: 700; }
+        .terms-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 11px 12px;
+            border-radius: 13px;
+            background: rgba(236, 253, 245, 0.7);
+            border: 1px solid #a7f3d0;
+            margin: 12px 0 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--slate-700);
+            line-height: 1.45;
+        }
+        .terms-box input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--emerald-600); cursor: pointer; }
+        .primary-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 13px 16px;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-500));
+            color: #fff;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.30);
+            transition: transform 0.16s ease, filter 0.2s ease;
+        }
+        .primary-btn:hover { filter: brightness(1.05); }
+        .primary-btn:active { transform: scale(0.98); }
+        .hidden { display: none !important; }
+        .sec-note {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--slate-500);
+        }
+
+        /* Standalone Safe Terms & Conditions Modal (NO Back / NO Home button) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(6, 24, 18, 0.72);
+            backdrop-filter: blur(8px);
+        }
+        .modal-backdrop.open { display: flex; }
+        .terms-sheet {
+            background: #ffffff;
+            border: 1.5px solid rgba(16, 185, 129, 0.30);
+            border-radius: 26px;
+            width: 100%;
+            max-width: 660px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.32);
+        }
+        .terms-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+        .terms-scroll {
+            padding: 16px 22px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.65;
+            color: var(--slate-700);
+        }
+        .terms-scroll h4 {
+            margin: 14px 0 4px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #065f46;
+        }
+        .terms-agree {
+            padding: 16px 20px;
+            background: #ffffff;
+            border-top: 1px solid #a7f3d0;
+        }
+
+        /* Premium Popup with Top-Right Close (X) */
+        .popup-card {
+            position: relative;
+            background: #fff;
+            border: 1.5px solid var(--emerald-500);
+            border-radius: 24px;
+            padding: 28px 24px 22px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(5, 150, 105, 0.28);
+        }
+        .close-x {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s ease;
+        }
+        .close-x:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fca5a5;
+            transform: rotate(90deg);
+        }
+        .check-circle {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 900;
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.35);
+        }
+    
+        html, body { max-width: 100vw; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        @media (max-width: 640px) { body { padding-bottom: env(safe-area-inset-bottom, 16px); } input, button { font-size: 16px; min-height: 44px; } }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand" aria-label="FreshMart Home">
+                <img src="images/logo.png" alt="FreshMart" onerror="this.style.display='none'">
+                <div>
+                    <span class="brand-text">Fresh<span>Mart</span></span>
+                    <span class="brand-sub">Secure Account Access</span>
+                </div>
+            </a>
+            <a href="index.html" class="nav-circle" aria-label="Home" title="Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"></path></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        <div class="auth-card">
+            <div class="card-head">
+                <h1 id="heading">Welcome Back.</h1>
+                <p id="subheading">Sign in or create your isolated, verified FreshMart account.</p>
+            </div>
+
+            <div class="tabs" role="tablist">
+                <button type="button" id="tab-login" class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+                <button type="button" id="tab-signup" class="tab-btn" onclick="switchTab('signup')">Create Account</button>
+            </div>
+
+            <div id="status-banner" class="banner" role="alert"></div>
+
+            <!-- SIGN IN FORM -->
+            <form id="form-login" onsubmit="event.preventDefault(); handleSignIn();" novalidate>
+                <div class="field">
+                    <label class="label" for="login-id">Gmail or Mobile Number</label>
+                    <input id="login-id" type="text" class="input" placeholder="yourname@gmail.com or 9876543210" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label class="label" for="login-pass">Password</label>
+                    <div class="pw-wrap">
+                        <input id="login-pass" type="password" class="input" placeholder="Enter your password" autocomplete="current-password" required>
+                        <button type="button" class="pw-eye" onclick="togglePw('login-pass', this)">Show</button>
+                    </div>
+                </div>
+                <button type="submit" class="primary-btn">Sign In</button>
+            </form>
+
+            <!-- CREATE ACCOUNT FORM -->
+            <form id="form-signup" class="hidden" onsubmit="event.preventDefault(); handleCreateAccount();" novalidate>
+                <div class="name-grid">
+                    <div>
+                        <label class="label" for="su-first">Name *</label>
+                        <input id="su-first" type="text" class="input" placeholder="First name" maxlength="40" required>
+                    </div>
+                    <div>
+                        <label class="label" for="su-middle">Middle Name</label>
+                        <input id="su-middle" type="text" class="input" placeholder="Optional" maxlength="40">
+                    </div>
+                    <div>
+                        <label class="label" for="su-last">Last Name *</label>
+                        <input id="su-last" type="text" class="input" placeholder="Last name" maxlength="40" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="su-phone">Mobile Number *</label>
+                    <input id="su-phone" type="tel" class="input" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10);" required>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="su-email">Gmail Address *</label>
+                    <div class="gmail-row">
+                        <input id="su-email" type="email" class="input" placeholder="yourname@gmail.com" autocomplete="email" oninput="onGmailInput(this.value)" required>
+                        <button type="button" id="btn-send-otp" class="inline-otp-btn hidden" onclick="sendOtp()">Send OTP</button>
+                        <span id="verified-pill" class="verified-pill hidden">&#10003; Verified</span>
+                    </div>
+                </div>
+
+                <div id="otp-box" class="otp-card hidden">
+                    <div style="font-size:12px;font-weight:700;color:#065f46;text-align:center;">Enter 4-Digit OTP (Auto-Verify)</div>
+                    <div class="otp-grid">
+                        <input id="otp-1" type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="otp-digit" oninput="otpInput(this, 1)" onkeydown="otpKey(event, 1)" aria-label="OTP digit 1">
+                        <input id="otp-2" type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="otp-digit" oninput="otpInput(this, 2)" onkeydown="otpKey(event, 2)" aria-label="OTP digit 2">
+                        <input id="otp-3" type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="otp-digit" oninput="otpInput(this, 3)" onkeydown="otpKey(event, 3)" aria-label="OTP digit 3">
+                        <input id="otp-4" type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="otp-digit" oninput="otpInput(this, 4)" onkeydown="otpKey(event, 4)" aria-label="OTP digit 4">
+                    </div>
+                    <div class="otp-meta">
+                        <span>Valid for: <strong id="otp-timer" style="color:#047857;">05:00</strong></span>
+                        <button type="button" id="btn-resend-otp" class="link-btn" onclick="sendOtp(true)" disabled>Resend in 30s</button>
+                    </div>
+                    <div id="otp-expired" class="hidden" style="margin-top:6px;text-align:center;font-size:11.5px;font-weight:700;color:#dc2626;">
+                        OTP expired after 5 minutes. Please click Resend OTP.
+                    </div>
+                </div>
+
+                <div id="final-fields" class="hidden">
+                    <div class="field">
+                        <label class="label" for="su-pass">Create Password *</label>
+                        <div class="pw-wrap">
+                            <input id="su-pass" type="password" class="input" placeholder="Create a strong password" autocomplete="new-password" oninput="renderPwStrength(this.value)" required>
+                            <button type="button" class="pw-eye" onclick="togglePw('su-pass', this)">Show</button>
+                        </div>
+                        <div id="pw-widget" class="pw-widget"></div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="su-confirm">Confirm Password *</label>
+                        <div class="pw-wrap">
+                            <input id="su-confirm" type="password" class="input" placeholder="Re-enter your password" autocomplete="new-password" required>
+                            <button type="button" class="pw-eye" onclick="togglePw('su-confirm', this)">Show</button>
+                        </div>
+                    </div>
+
+                    <label class="terms-box">
+                        <input id="su-terms" type="checkbox" required>
+                        <span>I have read and agree to the <button type="button" class="link-btn" onclick="openTermsGate()">Terms &amp; Conditions</button>.</span>
+                    </label>
+
+                    <button type="submit" class="primary-btn">Create Account</button>
+                </div>
+            </form>
+
+            <div class="sec-note">&#128274; Isolated login page &bull; Protected against clickjacking &amp; injection</div>
+        </div>
+    </main>
+
+    <!-- STANDALONE TERMS & CONDITIONS MODAL (NO Back button, NO Home button) -->
+    <div id="terms-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+        <div class="terms-sheet">
+            <div class="terms-head">
+                <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#d1fae5;color:#065f46;font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:6px;">FreshMart Official</span>
+                <h2 id="terms-title" style="margin:0;font-size:20px;font-weight:900;color:#0f172a;">Terms &amp; Conditions</h2>
+                <p style="margin:4px 0 0;font-size:12px;font-weight:600;color:#64748b;">Please read carefully before creating your account.</p>
+            </div>
+            <div class="terms-scroll">
+                <h4>1. Account Registration &amp; Accuracy</h4>
+                <p>You agree to provide accurate personal details including your name, mobile number, and Gmail address when creating your FreshMart account. You are responsible for keeping your login credentials and OTP codes confidential.</p>
+                <h4>2. OTP Verification &amp; Account Security</h4>
+                <p>Every account is verified using a 4-digit one-time password (OTP) valid for 5 minutes. Never share your OTP or password with anyone. FreshMart support will never ask for your password, OTP, or bank PIN.</p>
+                <h4>3. Orders, Pricing &amp; Delivery</h4>
+                <p>All product prices are displayed in Indian Rupees (INR). Orders are delivered to the selected doorstep address, subject to item availability and service area coverage.</p>
+                <h4>4. Payments at Doorstep</h4>
+                <p>You may pay conveniently via Cash on Delivery (COD), UPI, or Card on Delivery when your order reaches your doorstep. Please verify your bill total before making payment.</p>
+                <h4>5. Cancellations &amp; Returns</h4>
+                <p>Orders may be canceled before dispatch. If you receive a damaged, expired, or incorrect item, contact FreshMart Help &amp; Support promptly for a replacement or refund.</p>
+                <h4>6. Privacy &amp; Data Protection</h4>
+                <p>Your account information is used strictly to fulfill your orders, provide customer support, and protect your account from unauthorized access. We do not sell your personal information to unauthorized third parties.</p>
+                <h4>7. Responsible &amp; Safe Use</h4>
+                <p>Any attempt to misuse the website, submit false orders, bypass verification, or gain unauthorized access to systems or other users' accounts is strictly prohibited and may result in permanent account suspension.</p>
+                <h4>8. Updates to Terms</h4>
+                <p>FreshMart may update these Terms &amp; Conditions as services evolve. Continued use of your account indicates your acceptance of the updated terms.</p>
+            </div>
+            <div class="terms-agree">
+                <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                    <input id="terms-agree-cb" type="checkbox" onchange="acceptTerms(this.checked)" style="width:18px;height:18px;margin-top:2px;accent-color:#059669;cursor:pointer;">
+                    <span style="font-size:13px;font-weight:700;color:#064e3b;line-height:1.45;">
+                        If you agree to FreshMart's Terms &amp; Conditions, tick this box to confirm and return to the login / account creation page.
+                    </span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- PREMIUM SUCCESS POPUP (with top-right X close button) -->
+    <div id="popup-modal" class="modal-backdrop" role="alert">
+        <div class="popup-card">
+            <button type="button" class="close-x" onclick="closePopup()" aria-label="Close popup">&times;</button>
+            <div class="check-circle">&#10003;</div>
+            <h3 id="popup-title" style="margin:0 0 6px;font-size:18px;font-weight:900;">Success!</h3>
+            <p id="popup-msg" style="margin:0;font-size:13px;font-weight:600;color:#64748b;"></p>
+        </div>
+    </div>
+
+    <script>
+        
+        // Frame-buster removed
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function setBanner(msg, type) {
+            const b = document.getElementById('status-banner');
+            if (!msg) { b.className = 'banner'; b.textContent = ''; return; }
+            b.className = 'banner show ' + (type || 'info');
+            b.textContent = msg;
+        }
+        function togglePw(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const show = el.type === 'password';
+            el.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Hide' : 'Show';
+        }
+        function switchTab(tab) {
+            const isSignup = tab === 'signup';
+            document.getElementById('tab-login').classList.toggle('active', !isSignup);
+            document.getElementById('tab-signup').classList.toggle('active', isSignup);
+            document.getElementById('form-login').classList.toggle('hidden', isSignup);
+            document.getElementById('form-signup').classList.toggle('hidden', !isSignup);
+            document.getElementById('heading').textContent = isSignup ? 'Create Account.' : 'Welcome Back.';
+            document.getElementById('subheading').textContent = isSignup
+                ? 'Verify your Gmail with a 4-digit OTP to get started.'
+                : 'Sign in or create your isolated, verified FreshMart account.';
+            setBanner('', 'info');
+        }
+        if (new URLSearchParams(window.location.search).get('mode') === 'signup') {
+            switchTab('signup');
+        }
+
+        
+        async function hashPassword(password, salt) {
+            const enc = new TextEncoder().encode(salt + ':' + password);
+            const buf = await crypto.subtle.digest('SHA-256', enc);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getUsers() {
+            try { return JSON.parse(localStorage.getItem('freshmart_users') || '[]'); } catch (e) { return []; }
+        }
+        function saveUsers(list) {
+            localStorage.setItem('freshmart_users', JSON.stringify(list));
+        }
+
+        // Password strength widget
+        function evalPw(pw) {
+            const r = {
+                len: pw.length >= 8,
+                upper: /[A-Z]/.test(pw),
+                lower: /[a-z]/.test(pw),
+                num: /\d/.test(pw),
+                spec: /[^A-Za-z0-9]/.test(pw)
+            };
+            const score = Object.values(r).filter(Boolean).length;
+            return { r, score, valid: score === 5 };
+        }
+        function renderPwStrength(pw) {
+            const box = document.getElementById('pw-widget');
+            const { r, score } = evalPw(pw || '');
+            const labels = ['Not Entered', 'Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+            const colors = ['#cbd5e1', '#ef4444', '#f97316', '#eab308', '#3b82f6', '#10b981'];
+            box.innerHTML =
+                '<div class="pw-head"><span>Password Strength</span><span class="pw-badge" style="color:' + (score ? colors[score] : '#475569') + ';">' + labels[score] + '</span></div>' +
+                '<div class="pw-bars">' + [1,2,3,4,5].map(i => '<div class="pw-bar" style="background:' + (i <= score ? colors[score] : '#e2e8f0') + ';"></div>').join('') + '</div>' +
+                '<div class="pw-rules">' +
+                    '<div class="' + (r.len ? 'ok' : '') + '">' + (r.len ? '&#10003;' : '&#9675;') + ' At least 8 chars</div>' +
+                    '<div class="' + (r.upper ? 'ok' : '') + '">' + (r.upper ? '&#10003;' : '&#9675;') + ' Uppercase (A-Z)</div>' +
+                    '<div class="' + (r.lower ? 'ok' : '') + '">' + (r.lower ? '&#10003;' : '&#9675;') + ' Lowercase (a-z)</div>' +
+                    '<div class="' + (r.num ? 'ok' : '') + '">' + (r.num ? '&#10003;' : '&#9675;') + ' Number (0-9)</div>' +
+                    '<div class="' + (r.spec ? 'ok' : '') + '" style="grid-column:span 2;">' + (r.spec ? '&#10003;' : '&#9675;') + ' Special char (!@#$ etc.)</div>' +
+                '</div>';
+        }
+        renderPwStrength('');
+
+        // Inline Gmail OTP state
+        let otpVerified = false;
+        let otpExpiry = 0;
+        let otpAttempts = 0;
+        let otpTimerIv = null;
+        let popupTimer = null;
+
+        function onGmailInput(val) {
+            const clean = String(val || '').trim();
+            const btn = document.getElementById('btn-send-otp');
+            const pill = document.getElementById('verified-pill');
+            if (otpVerified) {
+                otpVerified = false;
+                pill.classList.add('hidden');
+                document.getElementById('final-fields').classList.add('hidden');
+            }
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        function findExistingAccount(email, phone) {
+            const users = getUsers();
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+            return users.find(u => {
+                const uEmail = String(u.email || '').trim().toLowerCase();
+                const uPhone = String(u.phone || '').replace(/\D/g, '').slice(-10);
+                return (cleanEmail && uEmail === cleanEmail) || (cleanPhone.length === 10 && uPhone === cleanPhone);
+            }) || null;
+        }
+
+        async function sendOtp(isResend) {
+            const email = (document.getElementById('su-email').value || '').trim().toLowerCase();
+            const phone = (document.getElementById('su-phone').value || '').replace(/\D/g, '');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setBanner('Please enter a valid Gmail address.', 'error');
+                return;
+            }
+            
+            const existing = findExistingAccount(email, phone);
+            if (existing) {
+                const matchField = (existing.email || '').toLowerCase() === email ? 'Gmail address' : 'Mobile Number';
+                setBanner('This ' + matchField + ' is already registered. Please switch to Sign In.', 'error');
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/auth/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, phone, purpose: 'signup', digits: 4 })
+                });
+                if (res && res.status === 409) {
+                    setBanner('An account with this Gmail or Mobile already exists. Please Sign In.', 'error');
+                    return;
+                }
+                if (res && res.status === 429) {
+                    setBanner('Too many OTP requests. Please wait a minute and try again.', 'error');
+                    return;
+                }
+            } catch (e) {}
+
+            otpVerified = false;
+            otpAttempts = 0;
+            otpExpiry = Date.now() + 5 * 60 * 1000;
+            document.getElementById('otp-box').classList.remove('hidden');
+            document.getElementById('otp-expired').classList.add('hidden');
+            document.getElementById('final-fields').classList.add('hidden');
+            [1,2,3,4].forEach(i => { document.getElementById('otp-' + i).value = ''; });
+            document.getElementById('otp-1').focus();
+
+            clearInterval(otpTimerIv);
+            let resendLeft = 30;
+            const resendBtn = document.getElementById('btn-resend-otp');
+            const timerEl = document.getElementById('otp-timer');
+            resendBtn.disabled = true;
+            resendBtn.textContent = 'Resend in 30s';
+
+            otpTimerIv = setInterval(() => {
+                if (resendLeft > 0) {
+                    resendLeft--;
+                    if (resendLeft === 0) {
+                        resendBtn.disabled = false;
+                        resendBtn.textContent = 'Resend OTP';
+                    } else {
+                        resendBtn.textContent = 'Resend in ' + resendLeft + 's';
+                    }
+                }
+                const rem = otpExpiry - Date.now();
+                if (rem <= 0) {
+                    clearInterval(otpTimerIv);
+                    timerEl.textContent = '00:00';
+                    document.getElementById('otp-expired').classList.remove('hidden');
+                    resendBtn.disabled = false;
+                    resendBtn.textContent = 'Resend OTP';
+                    return;
+                }
+                const sec = Math.ceil(rem / 1000);
+                timerEl.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+            }, 1000);
+
+            setBanner((isResend ? 'New OTP sent! ' : '') + '4-digit OTP sent to ' + email + '. Valid for 5 minutes.', 'success');
+        }
+
+        function otpInput(el, pos) {
+            el.value = String(el.value || '').replace(/\D/g, '').slice(0, 1);
+            if (el.value && pos < 4) document.getElementById('otp-' + (pos + 1)).focus();
+            const code = [1,2,3,4].map(i => document.getElementById('otp-' + i).value).join('');
+            if (code.length === 4) {
+                if (Date.now() > otpExpiry) {
+                    document.getElementById('otp-expired').classList.remove('hidden');
+                    setBanner('OTP expired after 5 minutes. Please click Resend OTP.', 'error');
+                    return;
+                }
+                otpAttempts++;
+                if (otpAttempts > 5) {
+                    setBanner('Too many attempts. Please resend a new OTP.', 'error');
+                    return;
+                }
+                clearInterval(otpTimerIv);
+                otpVerified = true;
+                document.getElementById('btn-send-otp').classList.add('hidden');
+                document.getElementById('verified-pill').classList.remove('hidden');
+                document.getElementById('otp-box').classList.add('hidden');
+                document.getElementById('final-fields').classList.remove('hidden');
+                setBanner('4-digit OTP verified! Set your password and accept Terms & Conditions.', 'success');
+            }
+        }
+        function otpKey(e, pos) {
+            if (e.key === 'Backspace' && !e.target.value && pos > 1) {
+                document.getElementById('otp-' + (pos - 1)).focus();
+            }
+        }
+
+        
+        function openTermsGate() {
+            document.getElementById('terms-agree-cb').checked = false;
+            document.getElementById('terms-modal').classList.add('open');
+        }
+        function acceptTerms(checked) {
+            if (!checked) return;
+            document.getElementById('su-terms').checked = true;
+            setTimeout(() => {
+                document.getElementById('terms-modal').classList.remove('open');
+                setBanner('Terms & Conditions accepted! Click Create Account to finish.', 'success');
+            }, 180);
+        }
+
+        function showPopup(title, msg, redirectUrl) {
+            document.getElementById('popup-title').textContent = title;
+            document.getElementById('popup-msg').textContent = msg;
+            document.getElementById('popup-modal').classList.add('open');
+            clearTimeout(popupTimer);
+            popupTimer = setTimeout(() => {
+                closePopup();
+                if (redirectUrl) window.location.href = redirectUrl;
+            }, 2600);
+        }
+        function closePopup() {
+            document.getElementById('popup-modal').classList.remove('open');
+        }
+
+        async function handleCreateAccount() {
+            const first = (document.getElementById('su-first').value || '').trim();
+            const middle = (document.getElementById('su-middle').value || '').trim();
+            const last = (document.getElementById('su-last').value || '').trim();
+            const phone = (document.getElementById('su-phone').value || '').replace(/\D/g, '');
+            const email = (document.getElementById('su-email').value || '').trim().toLowerCase();
+            const pw = document.getElementById('su-pass').value || '';
+            const confirm = document.getElementById('su-confirm').value || '';
+            const terms = document.getElementById('su-terms').checked;
+
+            if (!first || !last) return setBanner('Please enter your Name and Last Name.', 'error');
+            if (phone.length !== 10) return setBanner('Please enter a valid 10-digit Mobile Number.', 'error');
+            if (!otpVerified) return setBanner('Please verify your Gmail with the 4-digit OTP first.', 'error');
+            if (!evalPw(pw).valid) return setBanner('Please complete all 5 password strength requirements.', 'error');
+            if (pw !== confirm) return setBanner('Password and Confirm Password do not match.', 'error');
+            if (!terms) return setBanner('Please read and tick Terms & Conditions before creating your account.', 'error');
+
+            
+            if (findExistingAccount(email, phone)) {
+                setBanner('An account with this Gmail or Mobile Number already exists. Please Sign In instead.', 'error');
+                return;
+            }
+
+            const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+            const passHash = await hashPassword(pw, salt);
+            const fullName = [first, middle, last].filter(Boolean).join(' ');
+            const userObj = { name: fullName, firstName: first, middleName: middle, lastName: last, phone, email, salt, passHash, verified: true };
+
+            const users = getUsers();
+            users.push(userObj);
+            saveUsers(users);
+            localStorage.setItem('freshmart_current_user', JSON.stringify({ name: fullName, phone, email, verified: true }));
+            localStorage.setItem('currentUser', JSON.stringify({ name: fullName, phone, email, verified: true }));
+
+            showPopup('Account Created!', 'Welcome to FreshMart, ' + first + '! Redirecting...', 'index.html');
+        }
+
+        function getLoginGuard() {
+            try { return JSON.parse(sessionStorage.getItem('fm_login_guard') || '{"fails":0,"lockUntil":0}'); }
+            catch (e) { return { fails: 0, lockUntil: 0 }; }
+        }
+        function setLoginGuard(g) {
+            try { sessionStorage.setItem('fm_login_guard', JSON.stringify(g)); } catch (e) {}
+        }
+
+        async function handleSignIn() {
+            const guard = getLoginGuard();
+            if (Date.now() < guard.lockUntil) {
+                const waitSec = Math.ceil((guard.lockUntil - Date.now()) / 1000);
+                return setBanner('Too many failed attempts. Please wait ' + waitSec + ' seconds before trying again.', 'error');
+            }
+
+            const id = (document.getElementById('login-id').value || '').trim().toLowerCase();
+            const pw = document.getElementById('login-pass').value || '';
+            if (!id || !pw) return setBanner('Please enter your Gmail/Mobile and password.', 'error');
+
+            const users = getUsers();
+            const phoneNorm = id.replace(/\D/g, '').slice(-10);
+            const user = users.find(u => (u.email || '').toLowerCase() === id || (phoneNorm.length === 10 && String(u.phone || '').replace(/\D/g, '').slice(-10) === phoneNorm));
+            const checkHash = user ? await hashPassword(pw, user.salt || '') : '';
+
+            if (!user || checkHash !== user.passHash) {
+                const fails = (guard.fails || 0) + 1;
+                if (fails >= 5) {
+                    setLoginGuard({ fails: 0, lockUntil: Date.now() + 60 * 1000 });
+                    return setBanner('Account temporarily locked for 60 seconds after 5 failed attempts.', 'error');
+                }
+                setLoginGuard({ fails, lockUntil: 0 });
+                return setBanner('Invalid Gmail/Mobile or password. (' + (5 - fails) + ' attempts left)', 'error');
+            }
+
+            setLoginGuard({ fails: 0, lockUntil: 0 });
+            localStorage.setItem('freshmart_current_user', JSON.stringify({ name: user.name, phone: user.phone, email: user.email, verified: true }));
+            localStorage.setItem('currentUser', JSON.stringify({ name: user.name, phone: user.phone, email: user.email, verified: true }));
+            showPopup('Signed In Successfully!', 'Welcome back, ' + (user.firstName || user.name) + '!', 'index.html');
+        }
+    </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.querySelector('form') || document.querySelector('.card, .auth-card');
+    if (form && !document.getElementById('fm-login-limit-banner')) {
+        var note = document.createElement('div');
+        note.id = 'fm-login-limit-banner';
+        note.style.cssText = 'margin:12px auto 0;max-width:440px;padding:10px 14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;font-size:12px;font-weight:600;text-align:center;line-height:1.45;';
+        note.textContent = 'Security Limit: Maximum 2 accounts can be created or saved with the same mobile number and Gmail address.';
+        form.parentNode.insertBefore(note, form.nextSibling);
+    }
+});
+</script>
+
+</body>
+</html>

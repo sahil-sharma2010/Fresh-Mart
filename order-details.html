@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Order Details | FreshMart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            overflow-x: clip;
+        }
+        header { padding-top: env(safe-area-inset-top, 0px); }
+        @media (max-width: 767px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+        @media print {
+            .fm-no-print { display: none !important; }
+            body { background: #fff !important; }
+            .fm-print-card { border-color: #cbd5e1 !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50">
+    <!-- Sticky Header -->
+    <header class="fm-no-print sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
+        <div class="max-w-[740px] mx-auto px-3.5 h-14 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <a href="index.html?open=orders" aria-label="Back to My Orders" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 inline-flex items-center justify-center text-slate-700 font-bold text-base shrink-0 transition">&larr;</a>
+                <div class="min-w-0">
+                    <h1 id="od-header-title" class="text-[15px] md:text-base font-extrabold text-slate-900 leading-tight truncate">Order Details</h1>
+                    <p id="od-header-sub" class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider truncate">FreshMart Order Tracking</p>
+                </div>
+            </div>
+            <a href="index.html" aria-label="Home" title="Home" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 inline-flex items-center justify-center text-slate-700 shrink-0 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main id="od-main" class="max-w-[740px] mx-auto px-3.5 sm:px-4 py-4 pb-20 space-y-3.5"></main>
+
+    <!-- Cancel Order Reason Modal -->
+    <div id="od-cancel-modal" class="fm-no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="relative w-full max-w-sm rounded-3xl bg-white border border-slate-200 shadow-2xl p-5 space-y-3.5">
+            <button type="button" onclick="closeCancelModal()" aria-label="Close" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg leading-none flex items-center justify-center">&times;</button>
+            <div>
+                <h3 class="text-base font-black text-slate-900">Cancel Order</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Select a reason for cancellation:</p>
+            </div>
+            <div class="space-y-2 text-xs font-semibold text-slate-700">
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer"><input type="radio" name="od_cancel_reason" value="Ordered by mistake" checked class="accent-rose-600"> Ordered by mistake</label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer"><input type="radio" name="od_cancel_reason" value="Changed my mind" class="accent-rose-600"> Changed my mind</label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer"><input type="radio" name="od_cancel_reason" value="Need to change delivery address" class="accent-rose-600"> Need to change delivery address</label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer"><input type="radio" name="od_cancel_reason" value="Other reason" class="accent-rose-600"> Other reason</label>
+            </div>
+            <textarea id="od-cancel-other" rows="2" placeholder="Write your reason here..." class="hidden w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium outline-none focus:border-rose-400"></textarea>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeCancelModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Keep Order</button>
+                <button type="button" onclick="confirmCancelOrder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Confirm Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">' +
+            '<rect width="96" height="96" rx="18" fill="#ecfdf5"/>' +
+            '<path d="M30 38h36l-4 32H34L30 38z" fill="#10b981" opacity="0.22" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M38 38v-5a10 10 0 0 1 20 0v5" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round"/>' +
+            '</svg>'
+        );
+
+        var currentOrder = null;
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function getOrders() {
+            try {
+                var a = JSON.parse(localStorage.getItem('freshmart_orders') || '[]');
+                return Array.isArray(a) ? a : [];
+            } catch (e) { return []; }
+        }
+        function saveOrders(list) {
+            localStorage.setItem('freshmart_orders', JSON.stringify(list));
+        }
+        function getSavedAddressFallback() {
+            try {
+                var u = JSON.parse(localStorage.getItem('freshmart_current_user') || localStorage.getItem('currentUser') || 'null');
+                var key = 'fm_addresses_' + ((u && (u.email || String(u.phone || '').replace(/\D/g, '').slice(-10))) || 'guest');
+                var list = JSON.parse(localStorage.getItem(key) || '[]');
+                if (Array.isArray(list) && list.length) {
+                    return list.find(function (x) { return x.isDefault; }) || list[0];
+                }
+            } catch (e) {}
+            return null;
+        }
+        function parseOrderFromHash() {
+            try {
+                var hash = window.location.hash || '';
+                if (hash.indexOf('#data=') === 0) {
+                    var b64 = decodeURIComponent(hash.slice(6));
+                    var json = decodeURIComponent(escape(atob(b64)));
+                    var obj = JSON.parse(json);
+                    if (obj && obj.id) return obj;
+                }
+            } catch (e) {}
+            return null;
+        }
+        function cleanOrderId(raw) {
+            return String(raw || '').trim().replace(/^#/, '');
+        }
+        function findOrder() {
+            var params = new URLSearchParams(window.location.search || '');
+            var targetId = cleanOrderId(params.get('id'));
+            var orders = getOrders();
+            if (targetId) {
+                var found = orders.find(function (o) {
+                    return cleanOrderId(o.id).toLowerCase() === targetId.toLowerCase();
+                });
+                if (found) return found;
+            }
+            var hashOrder = parseOrderFromHash();
+            if (hashOrder) {
+                // Prefer fresher copy from localStorage if ID matches
+                var live = orders.find(function (o) {
+                    return cleanOrderId(o.id).toLowerCase() === cleanOrderId(hashOrder.id).toLowerCase();
+                });
+                return live || hashOrder;
+            }
+            try {
+                var sObj = JSON.parse(sessionStorage.getItem('fm_last_order_view') || 'null');
+                if (sObj && sObj.id) {
+                    var liveS = orders.find(function (o) {
+                        return cleanOrderId(o.id).toLowerCase() === cleanOrderId(sObj.id).toLowerCase();
+                    });
+                    return liveS || sObj;
+                }
+            } catch (e) {}
+            if (orders.length) return orders[0];
+            return null;
+        }
+
+        function normalizeOrderStatus(raw) {
+            var s = String(raw || 'Order Confirmed').trim();
+            var low = s.toLowerCase();
+            if (low.indexOf('return requested') !== -1) return 'Return Requested';
+            if (low.indexOf('return approved') !== -1) return 'Return Approved';
+            if (low.indexOf('return rejected') !== -1) return 'Return Rejected';
+            if (low.indexOf('returned') !== -1) return 'Returned';
+            if (low.indexOf('cancel') !== -1) return 'Cancelled';
+            if (low.indexOf('deliver') !== -1 && low.indexOf('out') === -1) return 'Delivered';
+            if (low.indexOf('out for delivery') !== -1 || low.indexOf('out_for_delivery') !== -1) return 'Out for Delivery';
+            if (low.indexOf('pack') !== -1) return 'Packed';
+            if (low.indexOf('process') !== -1) return 'Processing';
+            return 'Order Confirmed';
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'Delivered': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'Cancelled':
+                case 'Return Rejected': return 'bg-rose-50 text-rose-700 border-rose-200';
+                case 'Return Requested':
+                case 'Return Approved':
+                case 'Returned': return 'bg-amber-50 text-amber-800 border-amber-200';
+                case 'Out for Delivery': return 'bg-blue-50 text-blue-700 border-blue-200';
+                case 'Packed':
+                case 'Processing': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                default: return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+            }
+        }
+
+        function getPaymentBadgeClass(pStatus) {
+            var low = String(pStatus || '').toLowerCase();
+            if (low.indexOf('received') !== -1 || low.indexOf('paid') !== -1) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (low.indexOf('refund') !== -1) return 'bg-blue-50 text-blue-700 border-blue-200';
+            if (low.indexOf('fail') !== -1) return 'bg-rose-50 text-rose-700 border-rose-200';
+            return 'bg-amber-50 text-amber-800 border-amber-200';
+        }
+
+        function buildTrackingTimeline(o, status) {
+            var history = Array.isArray(o.statusHistory) ? o.statusHistory : [];
+            function getHistoryTime(label) {
+                var hit = history.find(function (h) {
+                    return String(h.status || '').toLowerCase() === label.toLowerCase();
+                });
+                return hit ? (hit.time || hit.at || '') : '';
+            }
+
+            if (status === 'Cancelled') {
+                return '<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 space-y-1">' +
+                    '<div class="font-extrabold">Order Cancelled</div>' +
+                    '<div class="text-rose-700">' + (o.cancelReason ? ('Reason: ' + esc(o.cancelReason)) : 'This order has been cancelled.') + '</div>' +
+                    (o.updatedAt ? '<div class="text-[10.5px] text-rose-600 font-semibold">Updated: ' + esc(o.updatedAt) + '</div>' : '') +
+                '</div>';
+            }
+
+            var returnNotice = '';
+            if (status === 'Return Requested' || status === 'Return Approved' || status === 'Return Rejected' || status === 'Returned') {
+                var rCls = status === 'Return Rejected'
+                    ? 'bg-rose-50 border-rose-200 text-rose-800'
+                    : 'bg-amber-50 border-amber-200 text-amber-900';
+                returnNotice = '<div class="rounded-xl border p-3 mb-2.5 text-xs ' + rCls + '">' +
+                    '<div class="font-extrabold">' + esc(status) + '</div>' +
+                    (o.returnReason ? '<div class="mt-0.5">' + esc(o.returnReason) + '</div>' : '') +
+                    (o.updatedAt ? '<div class="text-[10.5px] opacity-80 font-semibold mt-0.5">Updated: ' + esc(o.updatedAt) + '</div>' : '') +
+                '</div>';
+            }
+
+            var steps = [
+                { key: 'Order Confirmed', desc: 'Your order is confirmed and saved.', idx: 1 },
+                { key: 'Processing', desc: 'FreshMart team is verifying your items.', idx: 2 },
+                { key: 'Packed', desc: 'Quality checked and packed safely.', idx: 3 },
+                { key: 'Out for Delivery', desc: 'Delivery partner is on the way.', idx: 4 },
+                { key: 'Delivered', desc: 'Delivered safely at your doorstep.', idx: 5 }
+            ];
+            var curIdx = 1;
+            if (status === 'Processing') curIdx = 2;
+            else if (status === 'Packed') curIdx = 3;
+            else if (status === 'Out for Delivery') curIdx = 4;
+            else if (status === 'Delivered' || status.indexOf('Return') === 0 || status === 'Returned') curIdx = 5;
+
+            var listHtml = steps.map(function (st, i) {
+                var done = st.idx <= curIdx;
+                var isLast = i === steps.length - 1;
+                var ts = getHistoryTime(st.key) || (st.idx === 1 ? (o.date + (o.time ? ' • ' + o.time : '')) : '');
+                return '<div class="flex gap-3 relative ' + (isLast ? '' : 'pb-4') + '">' +
+                    (!isLast ? '<div class="absolute left-[11px] top-6 bottom-0 w-[2px] ' + (st.idx < curIdx ? 'bg-emerald-500' : 'bg-slate-200') + '"></div>' : '') +
+                    '<div class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black shrink-0 relative z-10 ' +
+                        (done ? 'bg-emerald-600 text-white shadow-[0_0_0_3px_#d1fae5]' : 'bg-slate-100 border border-slate-300 text-slate-500') + '">' +
+                        (done ? '&#10003;' : st.idx) +
+                    '</div>' +
+                    '<div class="min-w-0 flex-1">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="text-xs font-extrabold ' + (done ? 'text-slate-900' : 'text-slate-400') + '">' + esc(st.key) + '</div>' +
+                            (done && ts ? '<span class="text-[10px] font-semibold text-emerald-700 shrink-0">' + esc(ts) + '</span>' : '') +
+                        '</div>' +
+                        '<div class="text-[11px] ' + (done ? 'text-slate-500' : 'text-slate-400') + '">' + esc(st.desc) + '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            return returnNotice + listHtml;
+        }
+
+        function pushNotification(title, message, orderId) {
+            try {
+                var list = JSON.parse(localStorage.getItem('freshmart_notifs') || '[]');
+                if (!Array.isArray(list)) list = [];
+                list.unshift({
+                    id: 'notif-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    title: title,
+                    message: message,
+                    orderId: orderId || '',
+                    time: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                    read: false
+                });
+                localStorage.setItem('freshmart_notifs', JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function renderPage() {
+            var main = document.getElementById('od-main');
+            var o = findOrder();
+            currentOrder = o;
+
+            if (!o) {
+                main.innerHTML =
+                    '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">' +
+                        '<div class="text-lg font-black text-slate-900">Order Not Found</div>' +
+                        '<p class="text-xs text-slate-500">We could not locate this order. Please open My Orders to select an order.</p>' +
+                        '<a href="index.html?open=orders" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Go to My Orders</a>' +
+                    '</div>';
+                return;
+            }
+
+            var dispId = cleanOrderId(o.id);
+            var status = normalizeOrderStatus(o.status);
+            var paymentStatus = o.paymentStatus || (status === 'Cancelled' ? 'Payment Pending' : 'Payment Pending');
+            var payMode = o.paymentMethod || o.payment || 'Cash on Delivery (COD)';
+            var badgeCls = getStatusBadgeClass(status);
+            var payBadgeCls = getPaymentBadgeClass(paymentStatus);
+
+            var isDelivered = status === 'Delivered';
+            var isCancelled = status === 'Cancelled';
+            var isReturned = status.indexOf('Return') === 0 || status === 'Returned';
+            var canCancel = !isDelivered && !isCancelled && !isReturned;
+
+            document.getElementById('od-header-title').textContent = 'Order #' + dispId;
+            document.getElementById('od-header-sub').textContent = status + ' • ' + (o.updatedAt || o.date || '');
+
+            // Items with images
+            var items = Array.isArray(o.items) ? o.items : [];
+            var computedSub = 0;
+            var computedMrp = 0;
+            var itemsHtml = items.length > 0
+                ? items.map(function (it) {
+                    var qty = Number(it.qty || it.quantity || 1);
+                    var price = Number(it.price || 0);
+                    var mrp = Number(it.mrp) > price ? Number(it.mrp) : price;
+                    computedSub += price * qty;
+                    computedMrp += mrp * qty;
+                    var imgSrc = it.image || it.img || it.thumbnail || FALLBACK_IMG;
+                    return '<div class="flex items-center gap-3 py-2.5 border-b border-slate-100 last:border-b-0">' +
+                        '<img src="' + esc(imgSrc) + '" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" alt="' + esc(it.name || 'Item') + '" class="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1 shrink-0">' +
+                        '<div class="min-w-0 flex-1">' +
+                            '<div class="text-xs font-extrabold text-slate-900 line-clamp-2">' + esc(it.name || it.title || 'FreshMart Item') + '</div>' +
+                            '<div class="text-[11px] text-slate-500 mt-0.5">Qty: ' + qty + (it.weight || it.unit ? ' • ' + esc(it.weight || it.unit) : '') + (price ? ' • &#8377;' + price + ' each' : '') + '</div>' +
+                        '</div>' +
+                        '<div class="text-right shrink-0">' +
+                            '<div class="text-xs font-black text-slate-900">&#8377;' + (price ? (price * qty).toFixed(2) : '-') + '</div>' +
+                            (mrp > price ? '<div class="text-[10px] text-slate-400 line-through">&#8377;' + (mrp * qty).toFixed(2) + '</div>' : '') +
+                        '</div>' +
+                    '</div>';
+                }).join('')
+                : '<div class="text-xs text-slate-500 py-2">Item details saved with order record.</div>';
+
+            // Address card
+            var addr = o.address || getSavedAddressFallback();
+            var addrHtml = addr
+                ? (typeof addr === 'string'
+                    ? '<div class="text-slate-700 font-medium leading-relaxed">' + esc(addr) + '</div>'
+                    : '<div class="font-extrabold text-slate-900">' + esc(addr.fullName || addr.name || '') + '</div>' +
+                      '<div class="text-slate-600 mt-0.5">' + esc([addr.line1 || addr.house, addr.line2 || addr.street || addr.area, addr.city, addr.state, addr.pincode || addr.pin].filter(Boolean).join(', ')) + '</div>' +
+                      (addr.phone || addr.mobile ? '<div class="text-slate-700 font-semibold mt-0.5">Mobile: +91 ' + esc(String(addr.phone || addr.mobile).replace(/\D/g, '').slice(-10)) + '</div>' : ''))
+                : 'Doorstep delivery address saved with order.';
+
+            // Price summary
+            var total = Number(o.total || 0);
+            var deliveryFee = typeof o.deliveryFee === 'number' ? o.deliveryFee : (total >= 500 || total === 0 ? 0 : 20);
+            var itemsSubtotal = typeof o.subtotal === 'number' ? o.subtotal : (computedSub > 0 ? computedSub : Math.max(0, total - deliveryFee));
+            var discount = Math.max(0, computedMrp - computedSub);
+            var gstAmt = itemsSubtotal * 0.05;
+            var taxable = Math.max(0, itemsSubtotal - gstAmt);
+
+            main.innerHTML =
+                '<!-- Order Header Identity Card -->' +
+                '<section class="fm-print-card bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                        '<div class="min-w-0">' +
+                            '<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Order ID</div>' +
+                            '<div class="text-sm font-black text-slate-900 font-mono break-all">#' + esc(dispId) + '</div>' +
+                            '<div class="text-[11px] text-slate-500 mt-0.5">Placed on ' + esc(o.date || '-') + (o.time ? ' • ' + esc(o.time) : '') + '</div>' +
+                        '</div>' +
+                        '<span class="text-[10px] font-black uppercase border px-2.5 py-1 rounded-full shrink-0 ' + badgeCls + '">' + esc(status) + '</span>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">' +
+                        '<div class="text-slate-600"><span class="font-semibold">Payment:</span> <strong class="text-slate-900">' + esc(payMode) + '</strong></div>' +
+                        '<span class="text-[10px] font-extrabold uppercase border px-2 py-0.5 rounded-full ' + payBadgeCls + '">' + esc(paymentStatus) + '</span>' +
+                    '</div>' +
+                    (o.updatedAt ? '<div class="text-[10.5px] text-emerald-700 font-semibold">Latest Update: ' + esc(o.updatedAt) + '</div>' : '') +
+                '</section>' +
+
+                '<!-- Ordered Items -->' +
+                '<section class="fm-print-card bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">' +
+                    '<h2 class="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">Ordered Items (' + (items.length || 1) + ')</h2>' +
+                    itemsHtml +
+                '</section>' +
+
+                '<!-- 5-Step Real Order Tracking -->' +
+                '<section id="od-tracking-section" class="fm-print-card bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">' +
+                    '<div class="flex items-center justify-between">' +
+                        '<h2 class="text-[11px] font-black uppercase tracking-wider text-slate-500">Order Tracking</h2>' +
+                        '<span class="text-[10px] font-bold text-slate-500">Live Status</span>' +
+                    '</div>' +
+                    buildTrackingTimeline(o, status) +
+                '</section>' +
+
+                '<!-- Delivery Address -->' +
+                '<section class="fm-print-card bg-white rounded-2xl border border-slate-200 p-4 shadow-xs text-xs">' +
+                    '<h2 class="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5">Delivery Address</h2>' +
+                    addrHtml +
+                '</section>' +
+
+                '<!-- Price & GST Breakdown -->' +
+                '<section class="fm-print-card bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-1.5 text-xs">' +
+                    '<h2 class="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2">Price Summary</h2>' +
+                    '<div class="flex justify-between text-slate-600"><span>Items Subtotal</span><span class="font-bold text-slate-900">&#8377;' + itemsSubtotal.toFixed(2) + '</span></div>' +
+                    '<div class="flex justify-between text-slate-600"><span>Taxable Value</span><span>&#8377;' + taxable.toFixed(2) + '</span></div>' +
+                    '<div class="flex justify-between text-slate-600"><span>GST (5% incl.)</span><span>&#8377;' + gstAmt.toFixed(2) + '</span></div>' +
+                    '<div class="flex justify-between text-slate-600"><span>Delivery Charges</span><span class="font-bold ' + (deliveryFee === 0 ? 'text-emerald-700' : 'text-slate-900') + '">' + (deliveryFee === 0 ? 'FREE' : '&#8377;' + deliveryFee.toFixed(2)) + '</span></div>' +
+                    (discount > 0 ? '<div class="flex justify-between text-emerald-700 font-semibold"><span>Discount</span><span>-&#8377;' + discount.toFixed(2) + '</span></div>' : '') +
+                    '<div class="flex justify-between text-[15px] font-black text-emerald-800 pt-2 mt-1 border-t border-dashed border-slate-200"><span>Final Amount</span><span>&#8377;' + total.toFixed(2) + '</span></div>' +
+                '</section>' +
+
+                '<!-- Manage Order -->' +
+                '<section class="fm-no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">' +
+                    '<h2 class="text-[11px] font-black uppercase tracking-wider text-slate-500">Manage Order</h2>' +
+                    '<div class="grid grid-cols-2 gap-2">' +
+                        '<button type="button" onclick="window.print()" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold transition">Download Invoice</button>' +
+                        '<button type="button" onclick="buyAgainOrder()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Buy Again</button>' +
+                        '<button type="button" onclick="document.getElementById(\'od-tracking-section\').scrollIntoView({behavior:\'smooth\'})" class="py-2.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">Track Order</button>' +
+                        (canCancel ? '<button type="button" onclick="openCancelModal()" class="py-2.5 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Cancel Order</button>' : '') +
+                        (isDelivered ? '<a href="return-order.html?id=' + encodeURIComponent(dispId) + '" class="' + (canCancel ? 'col-span-2 ' : '') + 'py-2.5 px-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold text-center transition">Return Order</a>' : '') +
+                    '</div>' +
+                '</section>' +
+
+                '<!-- Need Help With Your Order? (Replaces FreshMart Promise) -->' +
+                '<section class="fm-no-print bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs space-y-2.5">' +
+                    '<div class="flex items-start gap-3">' +
+                        '<div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0 font-black">!</div>' +
+                        '<div class="min-w-0 flex-1">' +
+                            '<h2 class="text-[13.5px] font-extrabold text-slate-900">Need Help With Your Order?</h2>' +
+                            '<p class="text-[11.5px] text-slate-600 leading-relaxed mt-0.5">Is your order delayed, missing, damaged or facing any other issue? Report your problem through FreshMart Priority Escalation. Our team will review your complaint and assist you.</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<a href="index.html?escalate=' + encodeURIComponent(dispId) + '" class="block w-full text-center py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">Report an Issue</a>' +
+                '</section>';
+        }
+
+        function isCancelBlockedStatus(rawStatus) {
+            var st = normalizeOrderStatus(rawStatus);
+            return st === 'Packed' || st === 'Shipped' || st === 'Out for Delivery' || st === 'Delivered';
+        }
+        function showPackedCancelPopup() {
+            var ov = document.getElementById('od-packed-popup');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'od-packed-popup';
+                ov.className = 'fm-no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4';
+                ov.innerHTML =
+                    '<div class="w-full max-w-sm rounded-3xl bg-white border border-slate-200 shadow-2xl p-5 text-center space-y-3.5">' +
+                        '<div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center font-black text-xl">!</div>' +
+                        '<h3 class="text-base font-black text-slate-900">Cancellation Unavailable</h3>' +
+                        '<p class="text-xs text-slate-600 leading-relaxed">Your order has already been packed and is being prepared for dispatch. Cancellation is no longer available at this stage. If you need assistance, please contact FreshMart Support.</p>' +
+                        '<button type="button" id="od-packed-ok" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">OK</button>' +
+                    '</div>';
+                document.body.appendChild(ov);
+                document.getElementById('od-packed-ok').onclick = function () { ov.classList.add('hidden'); };
+            } else {
+                ov.classList.remove('hidden');
+            }
+        }
+        window.openCancelModal = function () {
+            var fresh = findOrder();
+            if (fresh && isCancelBlockedStatus(fresh.status)) {
+                showPackedCancelPopup();
+                return;
+            }
+            var m = document.getElementById('od-cancel-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        };
+        window.closeCancelModal = function () {
+            var m = document.getElementById('od-cancel-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        };
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.name === 'od_cancel_reason') {
+                var box = document.getElementById('od-cancel-other');
+                if (box) box.classList.toggle('hidden', e.target.value !== 'Other reason');
+            }
+        });
+        window.confirmCancelOrder = function () {
+            var freshOrder = findOrder();
+            if (!freshOrder) return;
+            if (isCancelBlockedStatus(freshOrder.status)) {
+                closeCancelModal();
+                showPackedCancelPopup();
+                renderPage();
+                return;
+            }
+            currentOrder = freshOrder;
+            var picked = document.querySelector('input[name="od_cancel_reason"]:checked');
+            var reason = picked ? picked.value : 'Ordered by mistake';
+            if (reason === 'Other reason') {
+                var custom = (document.getElementById('od-cancel-other').value || '').trim();
+                if (!custom) { alert('Please type your cancellation reason.'); return; }
+                reason = custom;
+            }
+            var nowStr = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            var list = getOrders();
+            for (var i = 0; i < list.length; i++) {
+                if (cleanOrderId(list[i].id) === cleanOrderId(currentOrder.id)) {
+                    list[i].status = 'Cancelled';
+                    list[i].cancelReason = reason;
+                    list[i].updatedAt = nowStr;
+                    if (!Array.isArray(list[i].statusHistory)) list[i].statusHistory = [];
+                    list[i].statusHistory.push({ status: 'Cancelled', time: nowStr });
+                    break;
+                }
+            }
+            saveOrders(list);
+            pushNotification('Order Cancelled', 'Order #' + cleanOrderId(currentOrder.id) + ' was cancelled (' + reason + ').', currentOrder.id);
+            closeCancelModal();
+            renderPage();
+        };
+        window.buyAgainOrder = function () {
+            if (!currentOrder || !Array.isArray(currentOrder.items)) {
+                window.location.href = 'index.html';
+                return;
+            }
+            var cart = [];
+            try { cart = JSON.parse(localStorage.getItem('freshmart_cart') || '[]'); } catch (e) {}
+            if (!Array.isArray(cart)) cart = [];
+            currentOrder.items.forEach(function (it) {
+                var qty = Number(it.qty || it.quantity || 1);
+                var existing = cart.find(function (c) { return String(c.pId || c.id || c.name) === String(it.pId || it.id || it.name); });
+                if (existing) { existing.qty = Number(existing.qty || 1) + qty; }
+                else { cart.push(Object.assign({}, it, { qty: qty })); }
+            });
+            localStorage.setItem('freshmart_cart', JSON.stringify(cart));
+            window.location.href = 'index.html?open=cart';
+        };
+
+        // Live sync when Admin Dashboard updates order status/payment in another tab
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'freshmart_orders') renderPage();
+        });
+
+        renderPage();
+    })();
+    </script>
+</body>
+</html>
